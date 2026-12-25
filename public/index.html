@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121212">
+  <meta name="description" content="Pulse Music — prywatna biblioteka muzyczna z synchronizacją playlist, polubionych utworów i kolejką odtwarzania.">
+  <title>Pulse Music · Prywatna biblioteka</title>
+  <link rel="icon" type="image/png" href="/icon.png?v=1">
+  <link rel="stylesheet" href="/style.css?v=1.0">
+  <script defer src="/app.js?v=1.0"></script>
+</head>
+<body>
+<header class="site-header"><nav class="bar" aria-label="Menu">
+  <a class="brand" href="#start"><img src="/icon.png?v=1" alt="" width="44" height="44">Pulse Music</a>
+  <div class="nav-links">
+    <a href="#start" aria-current="page"><i data-icon="music"></i>Start</a>
+    <a href="#serwer"><i data-icon="server"></i>Serwer</a>
+    <button type="button" id="helpBtn"><i data-icon="help"></i>Jak zacząć</button>
+  </div>
+  <a href="#serwer" id="status">Łączenie…</a>
+  <a id="download" hidden download><i data-icon="download"></i>Pobierz APK</a>
+</nav></header>
+
+<main>
+  <section id="start">
+    <div class="intro">
+      <div class="hero">
+        <div>
+          <span class="eyebrow">Prywatna biblioteka audio</span>
+          <h1>Twoja muzyka wszędzie</h1>
+        </div>
+        <svg class="eq-art" viewBox="0 0 140 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="pulseGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c7f1e3"/>
+              <stop offset="50%" stop-color="#28e4a5"/>
+              <stop offset="100%" stop-color="#137d5c"/>
+            </linearGradient>
+          </defs>
+          <rect x="14" y="42" width="16" height="36" rx="8" fill="url(#pulseGrad)"/>
+          <rect x="38" y="24" width="16" height="72" rx="8" fill="url(#pulseGrad)"/>
+          <rect x="62" y="10" width="16" height="100" rx="8" fill="url(#pulseGrad)"/>
+          <rect x="86" y="30" width="16" height="60" rx="8" fill="url(#pulseGrad)"/>
+          <rect x="110" y="44" width="16" height="32" rx="8" fill="url(#pulseGrad)"/>
+        </svg>
+      </div>
+      <div class="features">
+        <div class="row">
+          <i data-icon="sync"></i>
+          <div><b>Synchronizacja urządzeń</b><small>Playlisty i polubione utwory spięte bezpiecznie przez serwer PostgreSQL.</small></div>
+        </div>
+        <div class="row">
+          <i data-icon="list"></i>
+          <div><b>Katalog HTTPS i import</b><small>Podłącz własne źródła audio albo zaimportuj listy tekstowe i Spotify.</small></div>
+        </div>
+        <div class="row">
+          <i data-icon="shield"></i>
+          <div><b>Prywatne konto</b><small>Hasła chronione Argon2id, sesje JWT i pełna kontrola nad własnym kontem.</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box" id="accountBox">
+      <div id="authView">
+        <h2><i data-icon="user"></i>Konto Pulse</h2>
+        <div class="tabs" role="group" aria-label="Tryb konta">
+          <button type="button" id="loginTab" aria-pressed="true">Zaloguj się</button>
+          <button type="button" id="registerTab" aria-pressed="false">Utwórz konto</button>
+        </div>
+        <form id="authForm">
+          <label for="email">E-mail</label>
+          <div class="field"><i data-icon="mail"></i><input id="email" type="email" autocomplete="email" placeholder="twoj@email.pl" maxlength="254" required></div>
+          <label for="password">Hasło</label>
+          <div class="field">
+            <i data-icon="lock"></i>
+            <input id="password" type="password" autocomplete="current-password" placeholder="Min. 10 znaków" minlength="10" maxlength="200" required>
+            <button type="button" class="reveal" id="revealBtn" aria-label="Pokaż hasło" aria-pressed="false"><i data-icon="eye"></i></button>
+          </div>
+          <p class="hint" id="authHint">Zaloguj się, aby sprawdzić swoje playlisty i polubione utwory zapisane na serwerze.</p>
+          <button type="submit" class="primary full" id="authSubmit"><span>Zaloguj się</span><i data-icon="arrow"></i></button>
+          <p id="authStatus" class="status-msg" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div id="profileView" hidden>
+        <div class="profile-head">
+          <h2><i data-icon="music"></i>Twoja biblioteka</h2>
+          <button type="button" class="soft" id="logoutBtn"><i data-icon="logout"></i>Wyloguj</button>
+        </div>
+        <p class="muted" id="profileEmail"></p>
+        <div class="stats">
+          <div class="stat"><small>Polubione</small><strong id="likesCount">0</strong></div>
+          <div class="stat"><small>Playlisty</small><strong id="listsCount">0</strong></div>
+          <div class="stat"><small>Rewizja</small><strong id="revCount">0</strong></div>
+        </div>
+        <div id="libraryContent" class="library-list"></div>
+        <div class="actions">
+          <button type="button" class="soft" id="reloadLibBtn"><i data-icon="refresh"></i>Odśwież</button>
+          <button type="button" class="soft danger" id="deleteAccountBtn"><i data-icon="trash"></i>Usuń konto</button>
+        </div>
+        <p id="profileStatus" class="status-msg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="serwer" hidden>
+    <div class="headline">
+      <div>
+        <span class="eyebrow">Diagnostyka</span>
+        <h1>Stan serwera</h1>
+        <p class="muted" id="serverSubtitle">Sprawdzanie dostępności API i bazy PostgreSQL…</p>
+      </div>
+      <button type="button" class="soft accent-outline" id="checkServerBtn"><i data-icon="refresh"></i>Odśwież</button>
+    </div>
+    <div class="server-grid">
+      <article class="card">
+        <h2><i data-icon="server"></i>Status usługi</h2>
+        <dl id="serverDetails"></dl>
+      </article>
+      <article class="card">
+        <h2><i data-icon="link"></i>Adresy API</h2>
+        <dl class="endpoints">
+          <div><dt>Healthcheck</dt><dd><code>/health</code></dd></div>
+          <div><dt>Baza danych</dt><dd><code>/ready</code></dd></div>
+          <div><dt>Keep-alive</dt><dd><code>/ping</code></dd></div>
+          <div><dt>Logowanie i sync</dt><dd><code>/v1/auth/* · /v1/sync/*</code></dd></div>
+          <div><dt>Aktualizacje APK</dt><dd><code>/updates/latest.json</code></dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
+</main>
+
+<dialog id="guide">
+  <form method="dialog"><button class="close" aria-label="Zamknij"><i data-icon="close"></i></button></form>
+  <h2>Jak skonfigurować Pulse Music</h2>
+  <ol>
+    <li><b>Zainstaluj aplikację Android.</b> Jeśli na serwerze udostępniono paczkę OTA, przycisk „Pobierz APK” pojawi się w górnym pasku.</li>
+    <li><b>Połącz serwer.</b> W zakładce <em>Ustawienia</em> aplikacji wpisz adres HTTPS tego serwera i utwórz konto lub zaloguj się.</li>
+    <li><b>Dodaj źródło muzyki.</b> Możesz słuchać wbudowanego demo albo wskazać własny katalog JSON / plik audio HTTPS z lokalnym cache.</li>
+    <li><b>Synchronizuj playlisty.</b> Polubione utwory, kolejność playlist oraz zmiany zapisują się atomowo i są widoczne także tutaj po zalogowaniu.</li>
+  </ol>
+</dialog>
+
+<dialog id="deleteDialog">
+  <form id="deleteForm">
+    <button type="button" class="close" id="closeDeleteBtn" aria-label="Zamknij"><i data-icon="close"></i></button>
+    <h2>Usuń konto</h2>
+    <p class="muted">Operacja trwale usunie Twoje konto, playlisty i polubione utwory z serwera.</p>
+    <label for="deletePassword">Potwierdź hasłem</label>
+    <input id="deletePassword" type="password" autocomplete="current-password" placeholder="Twoje hasło" maxlength="200" required>
+    <div class="actions">
+      <button type="button" class="soft" id="cancelDeleteBtn">Anuluj</button>
+      <button type="submit" class="danger-btn">Usuń trwale</button>
+    </div>
+    <p id="deleteStatus" class="status-msg error" role="status"></p>
+  </form>
+</dialog>
+
+<footer class="site-footer">Pulse Music <span>•</span> © Passionate Programmers <span>•</span> Prywatna biblioteka muzyczna</footer>
+</body>
+</html>
