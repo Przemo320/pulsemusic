@@ -2,7 +2,7 @@ export function publicOrigin(env: NodeJS.ProcessEnv = process.env): string {
   const url = URL.parse(
     env.PUBLIC_URL ||
       env.RENDER_EXTERNAL_URL ||
-      "https://pulsemusic.passionateprogrammers.pl",
+      "https://pulse.passionateprogrammers.pl",
   );
   if (
     !url ||

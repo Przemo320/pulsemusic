@@ -1,3 +1,4 @@
+import { adminRoutes, publicCatalog } from "./catalog.js";
 import Fastify from "fastify";
 import jwt from "@fastify/jwt";
 import rate from "@fastify/rate-limit";
@@ -19,7 +20,7 @@ const lists = "SELECT id,name,revision::float8 AS revision FROM music.playlists 
 const items = 'SELECT i.id,i.playlist_id AS "playlistId",i.sort_key AS "sortKey",' +
     trackCols +
     " FROM music.playlist_items i JOIN music.tracks t USING(user_id,source,source_id) JOIN music.playlists p ON p.user_id=i.user_id AND p.id=i.playlist_id WHERE i.user_id=$1 AND p.deleted_at IS NULL AND i.deleted_at IS NULL";
-export async function makeApi(db, secret, spotify = false, request = fetch) {
+export async function makeApi(db, secret, spotify = false, request = fetch, config = {}) {
     if (secret.length < 32)
         throw Error("JWT_SECRET must be at least 32 characters");
     const app = Fastify({
@@ -55,6 +56,7 @@ export async function makeApi(db, secret, spotify = false, request = fetch) {
     });
     const q = db.query;
     registerPublicRoutes(app);
+    publicCatalog(app, db, config, request);
     app.route({
         method: ["GET", "HEAD"],
         url: "/ping",
@@ -77,6 +79,8 @@ export async function makeApi(db, secret, spotify = false, request = fetch) {
         config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
     };
     async function session(query, a, device) {
+        if (a.locked_at)
+            fail("ACCOUNT_LOCKED", 403);
         const token = randomBytes(48).toString("base64url"), sid = randomUUID();
         await query("INSERT INTO music.sessions(id,user_id,device_id,refresh_digest,expires_at) VALUES($1,$2,$3,$4,now()+interval '30 days') ON CONFLICT(user_id,device_id) DO UPDATE SET id=excluded.id,refresh_digest=excluded.refresh_digest,expires_at=excluded.expires_at,revoked_at=NULL,created_at=now()", [sid, a.id, device, hash(token)]);
         return {
@@ -108,7 +112,13 @@ export async function makeApi(db, secret, spotify = false, request = fetch) {
         ]);
         if (!a || !(await argon.verify(a.password_hash, d.password)))
             fail("INVALID_CREDENTIALS", 401);
-        return session(q, a, d.deviceId);
+        return db.transaction(async (c) => {
+            // A concurrent lock must either revoke this session or prevent its creation.
+            const [fresh] = await c("SELECT id,email,revision,locked_at FROM music.accounts WHERE id=$1 FOR SHARE", [a.id]);
+            if (!fresh)
+                fail("INVALID_CREDENTIALS", 401);
+            return session(c, fresh, d.deviceId);
+        });
     });
     app.post("/v1/auth/refresh", authLimit, async (req) => {
         const d = z
@@ -130,9 +140,10 @@ export async function makeApi(db, secret, spotify = false, request = fetch) {
                 fail("TOKEN_EXPIRED", 401);
             }
             const { sub, sid } = req.user;
-            if (!(await q("SELECT 1 FROM music.sessions WHERE user_id=$1 AND id=$2 AND revoked_at IS NULL AND expires_at>now()", [sub, sid])).length)
+            if (!(await q("SELECT 1 FROM music.sessions s JOIN music.accounts a ON a.id=s.user_id WHERE a.locked_at IS NULL AND s.user_id=$1 AND s.id=$2 AND s.revoked_at IS NULL AND s.expires_at>now()", [sub, sid])).length)
                 fail("SESSION_EXPIRED", 401);
         });
+        await adminRoutes(api, db, config);
         const uid = (req) => req.user.sub;
         api.get("/auth/me", async (req) => (await q("SELECT id,email,revision::float8 AS revision FROM music.accounts WHERE id=$1", [uid(req)]))[0]);
         api.delete("/auth/me", async (req) => {

@@ -1,3 +1,4 @@
+import { migrate } from "../src/catalog.js";
 import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
@@ -33,6 +34,7 @@ test("PostgreSQL: auth, idempotency, playlist isolation, atomic rollback, import
             }
           : { name: "Test", owner: { id: "owner" } },
     );
+  await migrate(db);
   const app = await makeApi(db, "s".repeat(48), true, fake);
   let token = "";
   async function call(
@@ -61,14 +63,25 @@ test("PostgreSQL: auth, idempotency, playlist isolation, atomic rollback, import
     };
     const a = await call("auth/register", creds, 201);
     token = a.accessToken;
-    for (const staticPath of ["/", "/style.css", "/app.js", "/icon.png", "/ping"]) {
+    for (const staticPath of [
+      "/",
+      "/style.css",
+      "/app.js",
+      "/icon.png",
+      "/ping",
+    ]) {
       const res = await app.inject({ method: "GET", url: staticPath });
       assert.equal(res.statusCode, 200, staticPath);
     }
-    const badApk = await app.inject({ method: "GET", url: "/updates/evil.apk" });
+    const badApk = await app.inject({
+      method: "GET",
+      url: "/updates/evil.apk",
+    });
     assert.equal(badApk.statusCode, 404);
-    assert.equal(publicOrigin({}), "https://pulsemusic.passionateprogrammers.pl");
-    const stopPing = startSelfPing("https://pulsemusic.passionateprogrammers.pl", { SELF_PING: "false" });
+    assert.equal(publicOrigin({}), "https://pulse.passionateprogrammers.pl");
+    const stopPing = startSelfPing("https://pulse.passionateprogrammers.pl", {
+      SELF_PING: "false",
+    });
     stopPing();
     const id = uuid(),
       track = {

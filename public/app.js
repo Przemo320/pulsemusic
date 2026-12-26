@@ -136,7 +136,7 @@ function setMode(next) {
   $("authHint").textContent =
     mode === "login"
       ? "Zaloguj się, aby sprawdzić swoje playlisty i polubione utwory zapisane na serwerze."
-      : "Hasło musi mieć co najmniej 10 znaków i jest szyfrowane Argon2id.";
+      : "Hasło musi mieć co najmniej 10 znaków i jest przechowywane jako skrót Argon2id.";
   setStatusMsg($("authStatus"), "");
 }
 
@@ -154,6 +154,7 @@ function errorText(code, status) {
   return (
     {
       INVALID_CREDENTIALS: "Nieprawidłowy e-mail lub hasło.",
+      ACCOUNT_LOCKED: "Konto zostało zablokowane przez administratora.",
       ALREADY_EXISTS: "Ten adres e-mail jest już zarejestrowany.",
       INVALID_INPUT: "Sprawdź e-mail oraz hasło (min. 10 znaków).",
       RATE_LIMITED: "Za dużo prób. Odczekaj chwilę i spróbuj ponownie.",

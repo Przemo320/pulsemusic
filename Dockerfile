@@ -10,6 +10,7 @@ WORKDIR /app
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY public ./public
+COPY 002_streaming.sql ./
 COPY package.json ./
 USER node
 ENV NODE_ENV=production

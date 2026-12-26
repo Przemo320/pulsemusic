@@ -1,7 +1,7 @@
 export function publicOrigin(env = process.env) {
     const url = URL.parse(env.PUBLIC_URL ||
         env.RENDER_EXTERNAL_URL ||
-        "https://pulsemusic.passionateprogrammers.pl");
+        "https://pulse.passionateprogrammers.pl");
     if (!url ||
         url.username ||
         url.password ||

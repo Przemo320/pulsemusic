@@ -7,14 +7,15 @@
   <meta name="description" content="Pulse Music — prywatna biblioteka muzyczna z synchronizacją playlist, polubionych utworów i kolejką odtwarzania.">
   <title>Pulse Music · Prywatna biblioteka</title>
   <link rel="icon" type="image/png" href="/icon.png?v=1">
-  <link rel="stylesheet" href="/style.css?v=1.0">
-  <script defer src="/app.js?v=1.0"></script>
+  <link rel="stylesheet" href="/style.css?v=11">
+  <script defer src="/app.js?v=11"></script>
 </head>
 <body>
 <header class="site-header"><nav class="bar" aria-label="Menu">
   <a class="brand" href="#start"><img src="/icon.png?v=1" alt="" width="44" height="44">Pulse Music</a>
   <div class="nav-links">
     <a href="#start" aria-current="page"><i data-icon="music"></i>Start</a>
+    <a href="/sluchaj"><i data-icon="list"></i>Słuchaj</a>
     <a href="#serwer"><i data-icon="server"></i>Serwer</a>
     <button type="button" id="helpBtn"><i data-icon="help"></i>Jak zacząć</button>
   </div>
@@ -137,8 +138,8 @@
   <h2>Jak skonfigurować Pulse Music</h2>
   <ol>
     <li><b>Zainstaluj aplikację Android.</b> Jeśli na serwerze udostępniono paczkę OTA, przycisk „Pobierz APK” pojawi się w górnym pasku.</li>
-    <li><b>Połącz serwer.</b> W zakładce <em>Ustawienia</em> aplikacji wpisz adres HTTPS tego serwera i utwórz konto lub zaloguj się.</li>
-    <li><b>Dodaj źródło muzyki.</b> Możesz słuchać wbudowanego demo albo wskazać własny katalog JSON / plik audio HTTPS z lokalnym cache.</li>
+    <li><b>Połącz konto.</b> Aplikacja łączy się domyślnie z <code>https://pulse.passionateprogrammers.pl</code> — w zakładce <em>Ustawienia</em> utwórz konto lub zaloguj się.</li>
+    <li><b>Dodaj źródło muzyki.</b> Otwórz <a href="/sluchaj">Słuchaj</a>, skopiuj adres katalogu i wklej go w ustawieniach aplikacji w polu katalogu JSON.</li>
     <li><b>Synchronizuj playlisty.</b> Polubione utwory, kolejność playlist oraz zmiany zapisują się atomowo i są widoczne także tutaj po zalogowaniu.</li>
   </ol>
 </dialog>
@@ -158,6 +159,6 @@
   </form>
 </dialog>
 
-<footer class="site-footer">Pulse Music <span>•</span> © Passionate Programmers <span>•</span> Prywatna biblioteka muzyczna</footer>
+<footer class="site-footer"><a href="/admin">Panel administratora</a> <span>•</span> Pulse Music <span>•</span> © Passionate Programmers <span>•</span> Prywatna biblioteka muzyczna</footer>
 </body>
 </html>

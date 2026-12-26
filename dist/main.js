@@ -1,3 +1,4 @@
+import { migrate } from "./catalog.js";
 import pg from "pg";
 import { makeApi } from "./api.js";
 import { publicOrigin, startSelfPing } from "./hosting.js";
@@ -32,15 +33,38 @@ const db = {
         }
     },
 };
-const app = await makeApi(db, process.env.JWT_SECRET ?? "", process.env.SPOTIFY_ENABLED === "true");
+// Neon may be resuming its compute when Render first opens the pool.
+for (const delay of [0, 1500, 4000]) {
+    if (delay)
+        await new Promise((resolve) => setTimeout(resolve, delay));
+    try {
+        await migrate(db);
+        break;
+    }
+    catch (e) {
+        const transient = /^(08|57P0[123]|ECONN|ETIMEDOUT|EAI_AGAIN)/.test(e.code ?? "") ||
+            /timeout|connection terminated/i.test(e.message ?? "");
+        if (!transient || delay === 4000)
+            throw e;
+        console.warn("Database unavailable during startup. Retrying…");
+    }
+}
+const app = await makeApi(db, process.env.JWT_SECRET ?? "", process.env.SPOTIFY_ENABLED === "true", fetch, {
+    adminId: process.env.ADMIN_USER_ID,
+    jamendoId: process.env.JAMENDO_CLIENT_ID?.trim(),
+});
 let stopPing = () => { };
 const shutdown = async () => {
     stopPing();
     await app.close();
     await pool.end();
 };
-process.once("SIGTERM", () => { void shutdown(); });
-process.once("SIGINT", () => { void shutdown(); });
+process.once("SIGTERM", () => {
+    void shutdown();
+});
+process.once("SIGINT", () => {
+    void shutdown();
+});
 const port = Number(process.env.PORT ?? 10000);
 await app.listen({ port, host: "0.0.0.0" });
 console.log("Pulse Music ready on port", port);

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Odtwarzacz · Pulse Music</title>
+    <link rel="icon" href="/icon.png" />
+    <link rel="stylesheet" href="/style.css?v=11" />
+    <link rel="stylesheet" href="/panel.css" />
+    <script src="/listen.js" defer></script>
+  </head>
+  <body class="listener">
+    <header class="site-header">
+      <nav class="bar">
+        <a class="brand" href="/"><img src="/icon.png" alt="" />Pulse Music</a
+        ><a class="ghost" href="/">Moje konto</a
+        ><a class="ghost" href="/admin">Admin</a>
+      </nav>
+    </header>
+    <main>
+      <section class="listenGrid">
+        <div class="onAir">
+          <span class="eyebrow">Pulse Music</span>
+          <div class="art">
+            <div class="disc"></div>
+            <img id="image" alt="" hidden />
+          </div>
+          <h2 id="now">Wybierz utwór</h2>
+          <p id="by"></p>
+          <a id="origin" hidden target="_blank" rel="noopener noreferrer"></a>
+          <div class="deck">
+            <button id="back" aria-label="Poprzedni utwór" disabled>❮</button
+            ><button
+              id="play"
+              aria-label="Odtwórz"
+              class="play"
+              disabled
+            ></button
+            ><button id="forward" aria-label="Następny utwór" disabled>
+              ❯
+            </button>
+          </div>
+          <div class="seek">
+            <span id="elapsed">0:00</span
+            ><input
+              id="progress"
+              type="range"
+              min="0"
+              max="1000"
+              value="0"
+              aria-label="Przewijanie"
+              disabled
+            /><span id="length">–:––</span>
+          </div>
+          <audio id="audio" preload="none"></audio>
+          <p id="playerError" role="alert"></p>
+        </div>
+        <section class="browse">
+          <h1>Odkrywaj muzykę</h1>
+          <div class="modes">
+            <button aria-pressed="true" id="local">Katalog Pulse</button
+            ><button hidden id="jamendo">Jamendo</button>
+          </div>
+          <form id="search" class="toolbar">
+            <input
+              id="q"
+              type="search"
+              maxlength="100"
+              placeholder="Szukaj utworu lub wykonawcy"
+              aria-label="Szukaj"
+            /><button class="solid">Szukaj</button>
+          </form>
+          <div class="metaRow">
+            <p id="count" aria-live="polite">Ładowanie katalogu…</p>
+            <button id="copy">Kopiuj link do aplikacji</button>
+          </div>
+          <div class="lineList" id="rows"></div>
+          <button class="ghost" id="more" hidden>Więcej wyników</button>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Administracja · Pulse Music</title>
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="icon" href="/icon.png" />
+    <link rel="stylesheet" href="/style.css?v=11" />
+    <link rel="stylesheet" href="/panel.css" />
+    <script src="/admin.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="bar">
+        <a class="brand" href="/"><img src="/icon.png" alt="" />Pulse Music</a
+        ><a href="/sluchaj" class="ghost">Odtwarzacz</a
+        ><button class="ghost" hidden id="logout">Wyloguj</button>
+      </nav>
+    </header>
+    <main>
+      <section id="gate">
+        <div class="entry">
+          <span class="eyebrow">Pulse Music</span>
+          <h1>Panel administratora</h1>
+          <p class="muted">
+            Zaloguj się na konto Pulse z uprawnieniami do zarządzania serwerem.
+          </p>
+          <form id="loginForm" method="post">
+            <label for="email">E-mail</label
+            ><input
+              id="email"
+              type="email"
+              required
+              autocomplete="username"
+              maxlength="254"
+            />
+            <label for="pass">Hasło</label
+            ><input
+              id="pass"
+              type="password"
+              required
+              autocomplete="current-password"
+              maxlength="200"
+            />
+            <button class="solid wide" id="loginBtn">Zaloguj się →</button>
+          </form>
+          <p role="status" id="loginStatus"></p>
+          <a class="faint" href="/">Wróć do konta Pulse</a>
+        </div>
+      </section>
+      <section id="console" hidden>
+        <div class="titlebar">
+          <div>
+            <span class="eyebrow" id="who"></span>
+            <h1>Panel administratora</h1>
+          </div>
+          <button id="refresh" class="ghost">Odśwież</button>
+        </div>
+        <div class="metrics" id="metrics"></div>
+        <nav id="switch" class="modes" aria-label="Panel">
+          <button aria-pressed="true" data-page="catalog">Katalog</button
+          ><button data-page="accounts">Użytkownicy</button
+          ><button data-page="events">Dziennik</button>
+        </nav>
+        <section id="catalog">
+          <div class="toolbar">
+            <input
+              id="filter"
+              type="search"
+              placeholder="Tytuł, wykonawca lub album"
+              aria-label="Szukaj w katalogu"
+            /><button class="solid" id="add">＋ Dodaj utwór</button>
+          </div>
+          <div class="catalogUrl">
+            <div>
+              <small>Publiczny adres katalogu do aplikacji</small>
+              <p id="catalogURL"></p>
+            </div>
+            <button class="ghost" id="copy">Kopiuj adres</button>
+          </div>
+          <div class="lineList" id="songs"></div>
+        </section>
+        <section id="accounts" hidden>
+          <form class="toolbar" id="lookup">
+            <input
+              id="mailFilter"
+              type="search"
+              placeholder="Szukaj po e-mailu"
+              aria-label="E-mail użytkownika"
+            /><button class="solid">Szukaj</button>
+          </form>
+          <div id="users" class="lineList"></div>
+          <div class="toolbar">
+            <button class="ghost" id="prev">← Wstecz</button
+            ><button class="ghost" id="next">Dalej →</button>
+          </div>
+        </section>
+        <section id="events" hidden>
+          <h2>Ostatnie operacje</h2>
+          <div class="lineList" id="log"></div>
+        </section>
+      </section>
+    </main>
+    <dialog id="edit">
+      <form method="post" id="songForm">
+        <h2 id="editorTitle">Nowy utwór</h2>
+        <p class="muted">
+          Publikuj tylko nagrania, które wolno Ci udostępniać. Link będzie
+          widoczny publicznie. Nie umieszczaj w nim danych logowania.
+        </p>
+        <div class="pair">
+          <label>Tytuł<input id="title" required maxlength="200" /></label
+          ><label
+            >Wykonawca<input id="artist" required maxlength="200"
+          /></label>
+        </div>
+        <label>Album<input id="album" maxlength="200" /></label>
+        <label
+          >Bezpośredni adres audio HTTPS<input
+            id="url"
+            type="url"
+            required
+            pattern="https://.+"
+            maxlength="2048"
+            placeholder="https://audio.example.org/utwor.mp3"
+        /></label>
+        <small
+          >Bez parametrów, przekierowań i linków do stron YouTube czy
+          Spotify.</small
+        >
+        <div class="trial">
+          <button type="button" class="ghost" id="tryLink">
+            Sprawdź odsłuch</button
+          ><audio controls preload="none" id="preview" hidden></audio>
+        </div>
+        <div class="pair">
+          <label>Format<select id="format"></select></label
+          ><label
+            >Długość w sekundach<input
+              type="number"
+              step="0.001"
+              min="0.001"
+              max="2147483"
+              id="duration"
+          /></label>
+        </div>
+        <label
+          >Okładka HTTPS (opcjonalna)<input
+            id="cover"
+            type="url"
+            maxlength="2048"
+        /></label>
+        <label class="inline"
+          ><input id="published" type="checkbox" checked /> Widoczny w
+          katalogu</label
+        >
+        <p id="editError" role="alert"></p>
+        <div class="toolbar">
+          <button class="ghost" type="button" id="cancel">Anuluj</button
+          ><button id="save" class="solid">Zapisz</button>
+        </div>
+      </form>
+    </dialog>
+    <p id="toast" role="status" hidden></p>
+  </body>
+</html>

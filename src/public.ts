@@ -4,6 +4,11 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 const STATIC_RESOURCES = new Map<string, [string, string, boolean]>([
   ["/", ["text/html; charset=utf-8", "/index.html", false]],
   ["/style.css", ["text/css; charset=utf-8", "/style.css", false]],
+  ["/admin", ["text/html; charset=utf-8", "/admin.html", false]],
+  ["/sluchaj", ["text/html; charset=utf-8", "/listen.html", false]],
+  ["/panel.css", ["text/css; charset=utf-8", "/panel.css", false]],
+  ["/admin.js", ["text/javascript; charset=utf-8", "/admin.js", false]],
+  ["/listen.js", ["text/javascript; charset=utf-8", "/listen.js", false]],
   ["/app.js", ["text/javascript; charset=utf-8", "/app.js", false]],
   ["/icon.png", ["image/png", "/icon.png", true]],
   [
@@ -33,7 +38,15 @@ async function sendAsset(
       .header("Content-Length", String(size))
       .header("X-Content-Type-Options", "nosniff")
       .header("Referrer-Policy", "no-referrer")
-      .header("Content-Security-Policy", CSP)
+      .header(
+        "Content-Security-Policy",
+        ["/listen.html", "/admin.html"].includes(relPath)
+          ? CSP.replace(
+              "img-src 'self' data:",
+              "img-src 'self' data: https:; media-src https:",
+            )
+          : CSP,
+      )
       .header(
         "Cache-Control",
         downloadName

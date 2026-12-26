@@ -1,3 +1,4 @@
+import { adminRoutes, publicCatalog, type Config } from "./catalog.js";
 import Fastify from "fastify";
 import jwt from "@fastify/jwt";
 import rate from "@fastify/rate-limit";
@@ -33,6 +34,7 @@ export async function makeApi(
   secret: string,
   spotify = false,
   request = fetch,
+  config: Config = {},
 ) {
   if (secret.length < 32)
     throw Error("JWT_SECRET must be at least 32 characters");
@@ -71,6 +73,7 @@ export async function makeApi(
   });
   const q = db.query;
   registerPublicRoutes(app);
+  publicCatalog(app, db, config, request);
   app.route({
     method: ["GET", "HEAD"],
     url: "/ping",
@@ -94,6 +97,7 @@ export async function makeApi(
     config: { rateLimit: { max: 10, timeWindow: "1 minute" } },
   };
   async function session(query: Query, a: any, device: string) {
+    if (a.locked_at) fail("ACCOUNT_LOCKED", 403);
     const token = randomBytes(48).toString("base64url"),
       sid = randomUUID();
     await query(
@@ -132,7 +136,15 @@ export async function makeApi(
     ]);
     if (!a || !(await argon.verify(a.password_hash, d.password)))
       fail("INVALID_CREDENTIALS", 401);
-    return session(q, a, d.deviceId);
+    return db.transaction(async (c) => {
+      // A concurrent lock must either revoke this session or prevent its creation.
+      const [fresh] = await c(
+        "SELECT id,email,revision,locked_at FROM music.accounts WHERE id=$1 FOR SHARE",
+        [a.id],
+      );
+      if (!fresh) fail("INVALID_CREDENTIALS", 401);
+      return session(c, fresh, d.deviceId);
+    });
   });
   app.post("/v1/auth/refresh", authLimit, async (req) => {
     const d = z
@@ -159,13 +171,14 @@ export async function makeApi(
         if (
           !(
             await q(
-              "SELECT 1 FROM music.sessions WHERE user_id=$1 AND id=$2 AND revoked_at IS NULL AND expires_at>now()",
+              "SELECT 1 FROM music.sessions s JOIN music.accounts a ON a.id=s.user_id WHERE a.locked_at IS NULL AND s.user_id=$1 AND s.id=$2 AND s.revoked_at IS NULL AND s.expires_at>now()",
               [sub, sid],
             )
           ).length
         )
           fail("SESSION_EXPIRED", 401);
       });
+      await adminRoutes(api, db, config);
       const uid = (req: any) => req.user.sub as string;
       api.get(
         "/auth/me",

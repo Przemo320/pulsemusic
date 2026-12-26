@@ -344,3 +344,5 @@ li b{color:#fff}
   .eq-art{width:70px}
   .stats{grid-template-columns:1fr}
 }
+@media(max-width:1040px){.bar{flex-wrap:wrap}.nav-links a,.nav-links button{padding-inline:9px}}
+@media(max-width:700px){.nav-links{grid-template-columns:repeat(4,1fr)}.nav-links a,.nav-links button{padding-inline:2px;font-size:12px}.nav-links i{display:none}}
